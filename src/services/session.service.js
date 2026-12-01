@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const sessionRepository = require('../repositories/session.repository');
 const questionSetRepository = require('../repositories/question-set.repository');
+const questionRepository = require('../repositories/question.repository');
 const { notFound, forbidden, conflict } = require('../errors/app-error');
 const { constraintOf } = require('../errors/db-errors');
 
@@ -66,27 +67,89 @@ async function updateSession(code, changes, user) {
     throw forbidden('Only the session host can update this session.');
   }
 
-  const allowedTransitions = {
-    WAITING: ['RUNNING', 'CLOSED'],
-    RUNNING: ['CLOSED'],
-    CLOSED: [],
-  };
+  const updates = {};
 
-  if (!allowedTransitions[session.status]?.includes(changes.status)) {
+  if (changes.status === 'RUNNING') {
+    if (session.status !== 'WAITING') {
+      throw conflict(
+        'INVALID_STATUS_TRANSITION',
+        `Cannot change session status from ${session.status} to RUNNING.`
+      );
+    }
+
+    const questions = await questionRepository.findQuestionsBySet(
+      session.set_id,
+      { sort: 'position', order: 'ASC' }
+    );
+
+    if (questions.count === 0) {
+      throw conflict('NO_QUESTIONS', 'This question set has no questions.');
+    }
+
+    updates.status = 'RUNNING';
+    updates.started_at = new Date();
+    updates.current_position = 1;
+    updates.question_started_at = new Date();
+  } else if (changes.status === 'CLOSED') {
+    if (!['WAITING', 'RUNNING'].includes(session.status)) {
+      throw conflict(
+        'INVALID_STATUS_TRANSITION',
+        `Cannot close a session with status ${session.status}.`
+      );
+    }
+
+    updates.status = 'CLOSED';
+    updates.ended_at = new Date();
+  } else if (changes.status) {
     throw conflict(
       'INVALID_STATUS_TRANSITION',
-      `Cannot change session status from ${session.status} to ${changes.status}.`
+      `Cannot change session status to ${changes.status}.`
     );
   }
 
-  const updates = { ...changes };
+  if (changes.current_position !== undefined) {
+    if (session.status !== 'RUNNING') {
+      throw conflict('GAME_NOT_RUNNING', 'The game is not running.');
+    }
 
-  if (changes.status === 'RUNNING') {
-    updates.started_at = new Date();
+    const nextPosition = session.current_position + 1;
+
+    if (changes.current_position !== nextPosition) {
+      throw conflict(
+        'NOT_NEXT_QUESTION',
+        'You can only advance to the next question.'
+      );
+    }
+
+    const nextQuestion = await questionRepository.findQuestionsBySet(
+      session.set_id,
+      {
+        search: undefined,
+        sort: 'position',
+        order: 'ASC',
+      }
+    );
+
+    const hasNextQuestion = nextQuestion.rows.some(
+      (question) => question.position === nextPosition
+    );
+
+    if (!hasNextQuestion) {
+      throw conflict(
+        'NO_MORE_QUESTIONS',
+        'There are no more questions in this game.'
+      );
+    }
+
+    updates.current_position = nextPosition;
+    updates.question_started_at = new Date();
   }
 
-  if (changes.status === 'CLOSED') {
-    updates.ended_at = new Date();
+  if (Object.keys(updates).length === 0) {
+    throw conflict(
+      'INVALID_SESSION_UPDATE',
+      'Provide a valid status or current_position update.'
+    );
   }
 
   return sessionRepository.updateSession(session, updates);

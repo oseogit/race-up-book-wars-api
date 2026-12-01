@@ -9,7 +9,7 @@ module.exports = (sequelize, DataTypes) =>
       },
       nickname: {
         type: DataTypes.STRING(50),
-        allowNull: false,
+        allowNull: true,
         unique: true,
       },
       password_hash: {

@@ -1,3 +1,4 @@
+
 module.exports = (sequelize, DataTypes) =>
   sequelize.define(
     'GameSession',
@@ -40,6 +41,15 @@ module.exports = (sequelize, DataTypes) =>
       time_limit_sec: {
         type: DataTypes.INTEGER,
         allowNull: false,
+      },
+      current_position: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
+      },
+      question_started_at: {
+        type: DataTypes.DATE,
+        allowNull: true,
       },
     },
     {

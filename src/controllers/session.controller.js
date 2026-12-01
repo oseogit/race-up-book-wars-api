@@ -8,6 +8,7 @@ function toJson(session) {
     set_id: session.set_id,
     join_code: session.join_code,
     status: session.status,
+    current_position: session.current_position,
     time_limit_sec: session.time_limit_sec,
     created_at: session.created_at,
     started_at: session.started_at,
