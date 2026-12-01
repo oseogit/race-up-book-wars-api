@@ -1,4 +1,3 @@
-
 const { Sequelize, DataTypes } = require('sequelize');
 const env = require('../config/env');
 const dbConfig = require('../config/database')[env.nodeEnv];
@@ -16,6 +15,7 @@ const QuestionSet = require('./question-set')(sequelize, DataTypes);
 const GameSession = require('./game-session')(sequelize, DataTypes);
 const Player = require('./player')(sequelize, DataTypes);
 const Question = require('./question')(sequelize, DataTypes);
+const Answer = require('./answer')(sequelize, DataTypes);
 
 // User and QuestionSet
 User.hasMany(QuestionSet, {
@@ -77,6 +77,26 @@ Player.belongsTo(User, {
   as: 'user',
 });
 
+// Player and Answer
+Player.hasMany(Answer, {
+  foreignKey: 'player_id',
+  as: 'answers',
+});
+Answer.belongsTo(Player, {
+  foreignKey: 'player_id',
+  as: 'player',
+});
+
+// Question and Answer
+Question.hasMany(Answer, {
+  foreignKey: 'question_id',
+  as: 'answers',
+});
+Answer.belongsTo(Question, {
+  foreignKey: 'question_id',
+  as: 'question',
+});
+
 module.exports = {
   sequelize,
   Sequelize,
@@ -86,4 +106,5 @@ module.exports = {
   GameSession,
   Player,
   Question,
+  Answer,
 };

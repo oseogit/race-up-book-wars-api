@@ -25,12 +25,34 @@ const timeLimit = () => body('time_limit_sec')
   .toInt();
 
 const status = () => body('status')
-  .exists().withMessage('status is required')
-  .bail()
+  .optional()
   .isIn(['RUNNING', 'CLOSED'])
   .withMessage('status must be RUNNING or CLOSED');
 
+const currentPosition = () => body('current_position')
+  .optional()
+  .isInt({ min: 1, max: MAX_INT })
+  .withMessage('current_position must be a positive whole number')
+  .toInt();
+
+const requireSessionUpdate = (req, res, next) => {
+  if (
+    req.body.status === undefined &&
+    req.body.current_position === undefined
+  ) {
+    return res.status(400).json({
+      error: {
+        code: 'VALIDATION_FAILED',
+        message: 'Provide status or current_position.',
+      },
+    });
+  }
+
+  next();
+};
+
 const createSessionRules = [setId(), timeLimit()];
+
 const nickname = () => body('nickname')
   .exists().withMessage('nickname is required')
   .bail()
@@ -41,7 +63,14 @@ const nickname = () => body('nickname')
   .withMessage('nickname must be 2 to 50 characters');
 
 const joinPlayerRules = [joinCodeParam, nickname()];
-const updateSessionRules = [joinCodeParam, status()];
+
+const updateSessionRules = [
+  joinCodeParam,
+  status(),
+  currentPosition(),
+  requireSessionUpdate,
+];
+
 const sessionCodeRules = [joinCodeParam];
 
 module.exports = {

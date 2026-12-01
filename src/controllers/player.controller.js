@@ -1,3 +1,4 @@
+
 const { matchedData } = require('express-validator');
 const sessionService = require('../services/session.service');
 
@@ -25,6 +26,7 @@ async function joinPlayer(req, res) {
 
   res.status(result.rejoined ? 200 : 201).json({
     player: toJson(result.player),
+    playerToken: result.playerToken,
     rejoined: result.rejoined,
   });
 }

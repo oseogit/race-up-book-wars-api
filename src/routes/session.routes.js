@@ -1,6 +1,8 @@
+
 const { Router } = require('express');
 const sessionController = require('../controllers/session.controller');
 const playerController = require('../controllers/player.controller');
+const gameplayController = require('../controllers/gameplay.controller');
 const requireUser = require('../middlewares/require-user');
 const validate = require('../middlewares/validate');
 
@@ -11,9 +13,13 @@ const {
   joinPlayerRules,
 } = require('../validators/session.validator');
 
+const {
+  answerRules,
+  leaderboardRules,
+} = require('../validators/gameplay.validator');
+
 const router = Router();
 
-// Create session
 router.post(
   '/',
   requireUser('HOST', 'ADMIN'),
@@ -22,15 +28,38 @@ router.post(
   sessionController.createSession
 );
 
-// Get session details
 router.get(
   '/:code',
+  requireUser(),
   sessionCodeRules,
   validate,
   sessionController.getSession
 );
 
-// Update session
+router.get(
+  '/:code/question',
+  requireUser(),
+  sessionCodeRules,
+  validate,
+  gameplayController.getCurrentQuestion
+);
+
+router.post(
+  '/:code/answers',
+  requireUser(),
+  answerRules,
+  validate,
+  gameplayController.submitAnswer
+);
+
+router.get(
+  '/:code/leaderboard',
+  requireUser(),
+  leaderboardRules,
+  validate,
+  gameplayController.getLeaderboard
+);
+
 router.patch(
   '/:code',
   requireUser('HOST', 'ADMIN'),
@@ -39,7 +68,6 @@ router.patch(
   sessionController.updateSession
 );
 
-// Join or rejoin session
 router.post(
   '/:code/players',
   requireUser(),
@@ -48,9 +76,9 @@ router.post(
   playerController.joinPlayer
 );
 
-// List session players
 router.get(
   '/:code/players',
+  requireUser('HOST', 'ADMIN'),
   sessionCodeRules,
   validate,
   playerController.listPlayers

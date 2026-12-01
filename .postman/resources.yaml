@@ -2,6 +2,12 @@
 workspace:
   id: bb35d22c-8e02-4ffc-8b7a-ed391e9fb108
 
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/race-up-book-wars-api-1: 58957108-5be974b8-6949-4d56-8737-0d38b4f73c46
+
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:
 #localResources:
