@@ -56,6 +56,12 @@ function updatePlayer(player, changes) {
   return player.update(changes);
 }
 
+function hasSessionsBySet(setId) {
+  return GameSession.count({
+    where: { set_id: setId },
+  }).then((count) => count > 0);
+}
+
 module.exports = {
   findSessionByCode,
   createSession,
@@ -66,4 +72,5 @@ module.exports = {
   findPlayerBySessionAndNickname,
   createPlayer,
   updatePlayer,
+  hasSessionsBySet,
 };

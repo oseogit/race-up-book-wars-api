@@ -1,3 +1,4 @@
+
 module.exports = (sequelize, DataTypes) =>
   sequelize.define(
     'QuestionSet',
@@ -30,6 +31,10 @@ module.exports = (sequelize, DataTypes) =>
       grade_level: {
         type: DataTypes.STRING(50),
         allowNull: false,
+      },
+      cover_image_url: {
+        type: DataTypes.STRING(500),
+        allowNull: true,
       },
     },
     {

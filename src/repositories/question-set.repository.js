@@ -1,6 +1,6 @@
-// The only file that queries question_sets. No decisions here: it returns a
-// row, a list, or null, and the service decides what that means.
-const { QuestionSet } = require('../models');
+
+// The only file that queries question_sets.
+const { QuestionSet, Question } = require('../models');
 
 function findAll() {
   return QuestionSet.findAll({ order: [['set_id', 'ASC']] });
@@ -13,8 +13,28 @@ function findAllByHost(hostUserId) {
   });
 }
 
-function findById(setId) {
-  return QuestionSet.findByPk(setId); // a row, or null
+function findById(setId, includeQuestions = false) {
+  return QuestionSet.findByPk(setId, {
+    include: includeQuestions
+      ? [
+          {
+            model: Question,
+            as: 'questions',
+            attributes: [
+              'question_id',
+              'set_id',
+              'position',
+              'text',
+              'type',
+              'choices',
+              'correct_index',
+              'time_limit_sec',
+              'difficulty',
+            ],
+          },
+        ]
+      : [],
+  });
 }
 
 function create(data) {
@@ -29,4 +49,11 @@ function remove(questionSet) {
   return questionSet.destroy();
 }
 
-module.exports = { findAll, findAllByHost, findById, create, update, remove };
+module.exports = {
+  findAll,
+  findAllByHost,
+  findById,
+  create,
+  update,
+  remove,
+};
