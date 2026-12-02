@@ -1,12 +1,24 @@
-// Empties only the dedicated test database.
-process.env.NODE_ENV = 'test';
+// Empties only the dedicated test database or the explicitly configured CI database.
+const isGitHubActions = process.env.GITHUB_ACTIONS === 'true';
+
+if (!isGitHubActions) {
+  process.env.NODE_ENV = 'test';
+}
 
 const { sequelize } = require('../src/models');
 const env = require('../src/config/env');
 
 async function main() {
-  if (env.nodeEnv !== 'test') {
-    throw new Error('DB wipe is allowed only in NODE_ENV=test.');
+  const expectedDatabase = isGitHubActions
+    ? env.db.name
+    : `${env.db.name}_test`;
+
+  const expectedEnvironment = isGitHubActions ? 'development' : 'test';
+
+  if (env.nodeEnv !== expectedEnvironment) {
+    throw new Error(
+      `DB wipe blocked. Expected NODE_ENV=${expectedEnvironment}, got ${env.nodeEnv}.`
+    );
   }
 
   const [rows] = await sequelize.query(
@@ -15,16 +27,16 @@ async function main() {
 
   const actualDatabase = rows[0]?.database;
 
-  if (!actualDatabase || !actualDatabase.endsWith('_test')) {
+  if (!expectedDatabase || actualDatabase !== expectedDatabase) {
     throw new Error(
-      `DB wipe blocked. Actual database "${actualDatabase}" does not end in _test.`
+      `DB wipe blocked. Expected "${expectedDatabase}", connected to "${actualDatabase}".`
     );
   }
 
   await sequelize.query('DROP SCHEMA public CASCADE');
   await sequelize.query('CREATE SCHEMA public');
 
-  console.log(`Test database ${actualDatabase} is empty.`);
+  console.log(`Database ${actualDatabase} is empty.`);
 }
 
 main()
