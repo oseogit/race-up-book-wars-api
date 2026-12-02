@@ -69,7 +69,7 @@ Base URL: `http://localhost:3001/api/v1`
 
 ### Module 1: Question Sets (Week 11)
 
-Until login is implemented in Week 12, identify the caller using the `X-Demo-User: <school ID>` header. This is temporary demo authentication, not security.
+Protected endpoints require a valid JWT access token in the Authorization header using the Bearer scheme. Register and log in through the Auth endpoints to obtain a token.
 
 | Method | Path | Purpose | Who May Call It | Success |
 |---|---|---|---|---|
@@ -81,7 +81,7 @@ Until login is implemented in Week 12, identify the caller using the `X-Demo-Use
 
 ### Module 2: Sessions and Players (Week 11)
 
-Requests use the temporary `X-Demo-User: <school ID>` header until login is implemented in Week 12.
+Protected session endpoints require a valid JWT access token in the Authorization header using the Bearer scheme. Public session-reading and player-listing endpoints do not require authentication.
 
 | Method | Path | Purpose | Who May Call It | Success |
 |---|---|---|---|---|
@@ -143,7 +143,7 @@ Seeded demo accounts:
 | Other host | `2099-0007` |
 | Third host | `2099-0008` |
 
-Use the appropriate `X-Demo-User` header when testing protected endpoints.
+Use a valid JWT access token in the `Authorization: Bearer <token>` header when testing protected endpoints. Obtain the token by logging in through the Auth endpoints.
 
 ### Postman Collection
 
