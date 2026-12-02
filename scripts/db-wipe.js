@@ -1,4 +1,6 @@
 // Empties only the dedicated test database.
+process.env.NODE_ENV = 'test';
+
 const { sequelize } = require('../src/models');
 const env = require('../src/config/env');
 
