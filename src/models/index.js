@@ -5,8 +5,8 @@ const dbConfig = require('../config/database')[env.nodeEnv];
 
 const { use_env_variable, ...sequelizeOptions } = dbConfig;
 
-const sequelize = env.db.url
-  ? new Sequelize(env.db.url, sequelizeOptions)
+const sequelize = use_env_variable
+  ? new Sequelize(process.env[use_env_variable], sequelizeOptions)
   : new Sequelize(
       dbConfig.database,
       dbConfig.username,
