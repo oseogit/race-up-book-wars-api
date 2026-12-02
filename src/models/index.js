@@ -17,6 +17,7 @@ const sequelize = use_env_variable
 // Load models
 const User = require('./user')(sequelize, DataTypes);
 const QuestionSet = require('./question-set')(sequelize, DataTypes);
+const Question = require('./question')(sequelize, DataTypes);
 const GameSession = require('./game-session')(sequelize, DataTypes);
 const Player = require('./player')(sequelize, DataTypes);
 
@@ -28,6 +29,15 @@ User.hasMany(QuestionSet, {
 QuestionSet.belongsTo(User, {
   foreignKey: 'host_user_id',
   as: 'host',
+});
+QuestionSet.hasMany(Question, {
+  foreignKey: 'set_id',
+  as: 'questions',
+});
+
+Question.belongsTo(QuestionSet, {
+  foreignKey: 'set_id',
+  as: 'questionSet',
 });
 
 User.hasMany(GameSession, {
@@ -72,6 +82,7 @@ module.exports = {
   DataTypes,
   User,
   QuestionSet,
+  Question,
   GameSession,
   Player,
 };
