@@ -1,5 +1,7 @@
 # Race Up: Book Wars API
 
+[![CI](https://github.com/oseogit/race-up-book-wars-api/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/oseogit/race-up-book-wars-api/actions/workflows/check.yml)
+
 Backend API for **Race Up: Book Wars**, a tournament game for the SorSU Bulan Campus library.
 
 CS 313 Software Engineering 1, A.Y. 2026–2027.
@@ -57,7 +59,13 @@ npm run db:reset
 
 ## API Endpoints
 
-Base URL: `http://localhost:3001/api/v1`
+**Live API:** https://race-up-book-wars-api.onrender.com/api/v1
+
+**Swagger UI:** https://race-up-book-wars-api.onrender.com/api/v1/docs
+
+**OpenAPI JSON:** https://race-up-book-wars-api.onrender.com/api/v1/openapi.json
+
+**Local Base URL:** `http://localhost:3001/api/v1`
 
 ### Hub Contract v1.2
 
@@ -149,7 +157,7 @@ Use a valid JWT access token in the `Authorization: Bearer <token>` header when 
 
 The Postman collection is located at:
 
-`postman/collections/race-up-book-wars-api.postman_collection.json`
+`postman/race-up-book-wars-api.postman_collection.json`
 
 It contains the Hub Contract tests, Module 1 Question Sets tests, and Module 2 Sessions and Players tests.
 
@@ -188,3 +196,17 @@ The database includes:
 | `npm run db:check` | Check database tables and records |
 | `npm run db:reset` | Rebuild the database and reload seed data |
 
+## Deploying to Render
+
+This API is deployed using Render Blueprint with the configuration in `render.yaml`.
+
+- Live API: https://race-up-book-wars-api.onrender.com/api/v1
+- Health check: https://race-up-book-wars-api.onrender.com/api/v1/health
+- API documentation: https://race-up-book-wars-api.onrender.com/api/v1/docs
+
+## Development Journey
+
+- Week 12: Authentication and role-based access control
+- Week 13: Question bank and gameplay features
+- Week 14: API testing and coverage
+- Week 15: API documentation and Render deployment
