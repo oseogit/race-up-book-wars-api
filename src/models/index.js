@@ -20,6 +20,10 @@ const QuestionSet = require('./question-set')(sequelize, DataTypes);
 const Question = require('./question')(sequelize, DataTypes);
 const GameSession = require('./game-session')(sequelize, DataTypes);
 const Player = require('./player')(sequelize, DataTypes);
+const Answer = require('./answer')(sequelize, DataTypes);
+const PlayerQuestionProgress = require('./player-question-progress')(sequelize, DataTypes);
+const RetryPool = require('./retry-pool')(sequelize, DataTypes);
+const BookEffect = require('./book-effect')(sequelize, DataTypes);
 
 // Relationships
 User.hasMany(QuestionSet, {
@@ -67,6 +71,25 @@ Player.belongsTo(GameSession, {
   as: 'session',
 });
 
+// Gameplay associations
+Player.hasMany(Answer, { foreignKey: 'player_id' });
+Answer.belongsTo(Player, { foreignKey: 'player_id' });
+
+Question.hasMany(Answer, { foreignKey: 'question_id' });
+Answer.belongsTo(Question, { foreignKey: 'question_id' });
+
+Player.hasMany(PlayerQuestionProgress, { foreignKey: 'player_id' });
+PlayerQuestionProgress.belongsTo(Player, { foreignKey: 'player_id' });
+
+Question.hasMany(PlayerQuestionProgress, { foreignKey: 'question_id' });
+PlayerQuestionProgress.belongsTo(Question, { foreignKey: 'question_id' });
+
+Player.hasMany(RetryPool, { foreignKey: 'player_id' });
+RetryPool.belongsTo(Player, { foreignKey: 'player_id' });
+
+Question.hasMany(RetryPool, { foreignKey: 'question_id' });
+RetryPool.belongsTo(Question, { foreignKey: 'question_id' });
+
 User.hasMany(Player, {
   foreignKey: 'user_id',
   as: 'playerEntries',
@@ -85,4 +108,8 @@ module.exports = {
   Question,
   GameSession,
   Player,
+  Answer,
+  PlayerQuestionProgress,
+  RetryPool,
+  BookEffect,
 };
