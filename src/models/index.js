@@ -24,6 +24,7 @@ const Answer = require('./answer')(sequelize, DataTypes);
 const PlayerQuestionProgress = require('./player-question-progress')(sequelize, DataTypes);
 const RetryPool = require('./retry-pool')(sequelize, DataTypes);
 const BookEffect = require('./book-effect')(sequelize, DataTypes);
+const MysteryBookChoice = require('./mystery-book-choice')(sequelize, DataTypes);
 
 // Relationships
 User.hasMany(QuestionSet, {
@@ -72,6 +73,19 @@ Player.belongsTo(GameSession, {
 });
 
 // Gameplay associations
+Answer.hasMany(MysteryBookChoice, {
+  foreignKey: 'answer_id',
+});
+MysteryBookChoice.belongsTo(Answer, {
+  foreignKey: 'answer_id',
+});
+
+BookEffect.hasMany(MysteryBookChoice, {
+  foreignKey: 'book_effects_id',
+});
+MysteryBookChoice.belongsTo(BookEffect, {
+  foreignKey: 'book_effects_id',
+});
 Player.hasMany(Answer, { foreignKey: 'player_id' });
 Answer.belongsTo(Player, { foreignKey: 'player_id' });
 
@@ -112,4 +126,5 @@ module.exports = {
   PlayerQuestionProgress,
   RetryPool,
   BookEffect,
+  MysteryBookChoice,
 };
