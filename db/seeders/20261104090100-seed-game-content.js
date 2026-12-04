@@ -122,6 +122,52 @@ module.exports = {
       { effect_type: EFFECT_TYPES[1], effect_value: 1 },
     ]);
 
+    // ---- mystery_book_choices -----------------------------------------------
+    const [seedAnswer] = await q(`
+      SELECT a.answer_id
+      FROM answers a
+      INNER JOIN players p ON p.player_id = a.player_id
+      WHERE p.nickname = 'PageTurner'
+        AND a.is_correct = TRUE
+      ORDER BY a.answer_id
+      LIMIT 1
+    `);
+
+    const effects = await q(`
+      SELECT book_effects_id, effect_type
+      FROM book_effects
+      WHERE effect_type IN ('EXTRA_POINTS', 'SKIP_SHELF')
+      ORDER BY book_effects_id
+    `);
+
+    if (seedAnswer) {
+      const existingChoices = await q(`
+        SELECT book_effects_id
+        FROM mystery_book_choices
+        WHERE answer_id = ${seedAnswer.answer_id}
+      `);
+
+      const existingEffectIds = new Set(
+        existingChoices.map((choice) => choice.book_effects_id)
+      );
+
+      const choicesToInsert = effects
+        .filter((effect) => !existingEffectIds.has(effect.book_effects_id))
+        .map((effect) => ({
+          answer_id: seedAnswer.answer_id,
+          book_effects_id: effect.book_effects_id,
+          display_order: effects.indexOf(effect) + 1,
+          selected_at: null,
+        }));
+
+      if (choicesToInsert.length) {
+        await queryInterface.bulkInsert(
+          'mystery_book_choices',
+          choicesToInsert
+        );
+      }
+    }
+
     // ---- retry_pool ----------------------------------------------------------
     await queryInterface.bulkInsert('retry_pool', [
       { player_id: pid('LateBloomer'), question_id: questions[0].question_id, added_at: minutesAgo(44) },
