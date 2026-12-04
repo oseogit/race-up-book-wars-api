@@ -6,6 +6,7 @@ describe('Gameplay API', () => {
   let adminToken;
   let playerToken;
   let sessionCode;
+  let choiceId;
 
   beforeAll(async () => {
     adminToken = await bearer('2099-0100');
@@ -88,6 +89,7 @@ describe('Gameplay API', () => {
     expect(res.body.answer.is_correct).toBe(true);
 
     const choices = res.body.answer.mystery_book_choices;
+    choiceId = choices[0].choice_id;
 
     expect(choices).toHaveLength(3);
     expect(choices.map((choice) => choice.display_order)).toEqual([1, 2, 3]);
@@ -98,6 +100,44 @@ describe('Gameplay API', () => {
       expect(choice).not.toHaveProperty('effect_value');
       expect(choice).not.toHaveProperty('book_effects_id');
     });
+  });
+
+  test('player can select a Mystery Book and climb shelves', async () => {
+    const res = await request(app)
+      .post(`/api/v1/sessions/${sessionCode}/book-effects`)
+      .set('Authorization', playerToken)
+      .send({ choice_id: choiceId });
+
+    expect(res.status).toBe(200);
+    expect(res.body.book_effect.choice_id).toBe(choiceId);
+    expect([
+      'CLIMB_3_SHELVES',
+      'CLIMB_2_SHELVES',
+      'CLIMB_1_SHELF',
+    ]).toContain(res.body.book_effect.effect_type);
+    expect(res.body.book_effect.shelves_climbed).toBeGreaterThanOrEqual(1);
+    expect(res.body.book_effect.shelves_climbed).toBeLessThanOrEqual(3);
+    expect(res.body.book_effect.shelf_position).toBe(
+      res.body.book_effect.shelves_climbed
+    );
+  });
+
+  test('player cannot select the same Mystery Book twice', async () => {
+    const res = await request(app)
+      .post(`/api/v1/sessions/${sessionCode}/book-effects`)
+      .set('Authorization', playerToken)
+      .send({ choice_id: choiceId });
+
+    expect(res.status).toBe(409);
+  });
+
+  test('player cannot select a Mystery Book choice that does not exist', async () => {
+    const res = await request(app)
+      .post(`/api/v1/sessions/${sessionCode}/book-effects`)
+      .set('Authorization', playerToken)
+      .send({ choice_id: 999999 });
+
+    expect(res.status).toBe(404);
   });
 
   test('player proceeds to the third question', async () => {

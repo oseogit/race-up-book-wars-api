@@ -23,7 +23,21 @@ async function submitAnswer(req, res) {
   res.status(201).json({ answer: result });
 }
 
+async function selectBookEffect(req, res) {
+  const { code } = matchedData(req, { locations: ['params'] });
+  const data = matchedData(req, { locations: ['body'] });
+
+  const result = await gameplayService.selectBookEffect(
+    code,
+    data,
+    req.user
+  );
+
+  res.status(200).json({ book_effect: result });
+}
+
 module.exports = {
   getNextQuestion,
   submitAnswer,
+  selectBookEffect,
 };

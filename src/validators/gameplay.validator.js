@@ -27,6 +27,14 @@ const choicesIndex = body('choices_index')
   .withMessage('choices_index must be a non-negative whole number')
   .toInt();
 
+const choiceId = body('choice_id')
+  .exists()
+  .withMessage('choice_id is required')
+  .bail()
+  .isInt({ min: 1, max: MAX_INT })
+  .withMessage('choice_id must be a positive whole number')
+  .toInt();
+
 const getNextQuestionRules = [joinCodeParam];
 
 const submitAnswerRules = [
@@ -35,7 +43,13 @@ const submitAnswerRules = [
   choicesIndex,
 ];
 
+const selectBookEffectRules = [
+  joinCodeParam,
+  choiceId,
+];
+
 module.exports = {
   getNextQuestionRules,
   submitAnswerRules,
+  selectBookEffectRules,
 };

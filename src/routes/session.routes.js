@@ -16,6 +16,7 @@ const {
 const {
   getNextQuestionRules,
   submitAnswerRules,
+  selectBookEffectRules,
 } = require('../validators/gameplay.validator');
 
 const router = Router();
@@ -79,6 +80,15 @@ router.post(
   submitAnswerRules,
   validate,
   gameplayController.submitAnswer
+);
+
+// Select Mystery Book and apply effect
+router.post(
+  '/:code/book-effects',
+  requireUser(),
+  selectBookEffectRules,
+  validate,
+  gameplayController.selectBookEffect
 );
 
 module.exports = router;

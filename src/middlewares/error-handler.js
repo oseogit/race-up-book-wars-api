@@ -25,7 +25,7 @@ function errorHandler(err, req, res, next) {
   }
 
   // 3. An error we threw on purpose (AppError): the client may see it.
-  const status = err.status || 500;
+  const status = err.statusCode || err.status || 500;
   if (status < 500) {
     const body = { code: err.code || 'BAD_REQUEST', message: err.message };
     if (err.details) body.details = err.details;

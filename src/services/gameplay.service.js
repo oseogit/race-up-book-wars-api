@@ -320,7 +320,85 @@ async function submitAnswer(code, data, user) {
   });
 }
 
+
+async function selectBookEffect(code, data, user) {
+  const { session, player } = await getPlayerSession(code, user);
+
+  return sequelize.transaction(async (transaction) => {
+    const choice = await MysteryBookChoice.findOne({
+      where: { choice_id: data.choice_id },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+
+    if (!choice) {
+      throw createError(404, 'BOOK_CHOICE_NOT_FOUND', 'Mystery Book choice not found.');
+    }
+
+    if (choice.selected_at) {
+      throw createError(409, 'BOOK_ALREADY_SELECTED', 'This Mystery Book has already been selected.');
+    }
+
+    const answer = await Answer.findOne({
+      where: {
+        answer_id: choice.answer_id,
+        player_id: player.player_id,
+        is_correct: true,
+      },
+      transaction,
+    });
+
+    if (!answer) {
+      throw createError(403, 'BOOK_CHOICE_NOT_OWNED', 'This choice does not belong to your correct answer.');
+    }
+
+    const effect = await BookEffect.findOne({
+      where: { book_effects_id: choice.book_effects_id },
+      transaction,
+    });
+
+    if (!effect) {
+      throw createError(404, 'BOOK_EFFECT_NOT_FOUND', 'Book effect not found.');
+    }
+
+    if (![
+      'CLIMB_3_SHELVES',
+      'CLIMB_2_SHELVES',
+      'CLIMB_1_SHELF',
+    ].includes(effect.effect_type)) {
+      throw createError(400, 'UNSUPPORTED_BOOK_EFFECT', 'This book effect is not supported yet.');
+    }
+
+    const amount = Number(effect.effect_value);
+
+    if (!Number.isInteger(amount) || amount < 1) {
+      throw createError(409, 'INVALID_BOOK_EFFECT', 'Book effect value is invalid.');
+    }
+
+    await choice.update(
+      { selected_at: new Date() },
+      { transaction }
+    );
+
+    const newPosition = player.shelf_position + amount;
+
+    await player.update(
+      { shelf_position: newPosition },
+      { transaction }
+    );
+
+    return {
+      choice_id: choice.choice_id,
+      effect_type: effect.effect_type,
+      shelves_climbed: amount,
+      shelf_position: newPosition,
+      session_id: session.session_id,
+    };
+  });
+}
+
 module.exports = {
   getNextQuestion,
   submitAnswer,
+  selectBookEffect,
 };
