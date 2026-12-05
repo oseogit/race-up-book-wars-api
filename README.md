@@ -210,3 +210,17 @@ This API is deployed using Render Blueprint with the configuration in `render.ya
 - Week 13: Question bank and gameplay features
 - Week 14: API testing and coverage
 - Week 15: API documentation and Render deployment
+
+## Portfolio Documentation (Week 16)
+
+The following documents provide the technical and project handoff materials for Race Up: Book Wars.
+
+| Document | Description |
+|---|---|
+| [Technical Specification](docs/technical-spec.md) | System architecture, database design, security, testing, deployment, and engineering decisions |
+| [API Reference](docs/api-reference.md) | Generated API endpoint documentation |
+| [Data Dictionary](docs/data-dictionary.md) | Database tables, columns, and descriptions |
+| [User Guide](docs/user-guide.md) | Instructions for Players, Hosts, Admins, and the Library Game Hub |
+| [SE2 Handoff](docs/se2-handoff.md) | Frontend connection details, endpoint mapping, and integration backlog |
+| [Development Diagrams](docs/diagrams/README.md) | Exported system and database diagrams |
+| [Changelog](CHANGELOG.md) | Project milestones and notable changes |

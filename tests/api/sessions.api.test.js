@@ -1,8 +1,14 @@
+const supertest = require('supertest');
 
 const { app, request, bearer } = require('../setup/helpers');
 const { sequelize } = require('../../src/models');
 
 describe('Sessions API', () => {
+  test('health endpoint responds through Supertest', async () => {
+    const res = await supertest(app).get('/api/v1/health');
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+  });
   let adminToken;
   let playerToken;
   let createdCode;
