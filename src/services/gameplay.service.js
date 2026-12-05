@@ -122,7 +122,13 @@ async function resolveNextQuestion(session, player, transaction) {
 
 async function getNextQuestion(code, user) {
   const { session, player } = await getPlayerSession(code, user);
-  return resolveNextQuestion(session, player);
+  const result = await resolveNextQuestion(session, player);
+
+  if (!result.question && !player.finished_at) {
+    await player.update({ finished_at: new Date() });
+  }
+
+  return result;
 }
 
 function shuffle(items) {

@@ -1,6 +1,6 @@
 
 const { app, request, bearer } = require('../setup/helpers');
-const { sequelize } = require('../../src/models');
+const { sequelize, Player } = require('../../src/models');
 
 describe('Gameplay API', () => {
   let adminToken;
@@ -188,5 +188,15 @@ describe('Gameplay API', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.question).toBeNull();
+    const session = await sequelize.models.GameSession.findOne({
+  where: { join_code: sessionCode },
+});
+
+const player = await Player.findOne({
+  where: { session_id: session.session_id },
+});
+
+expect(player).not.toBeNull();
+expect(player.finished_at).toBeInstanceOf(Date);
   });
 });
